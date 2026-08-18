@@ -1,0 +1,5 @@
+company_name,companies_house_number,sampling_note
+1SPATIAL GROUP LTD,04785688,confirmed via Companies House web search
+A B P MARINE ENVIRONMENTAL RESEARCH LTD,,not independently verified — time-boxed
+AGRICARBON UK LIMITED,,not independently verified — time-boxed
+A SMALL PLUMBING COMPANY THAT DOES NOT INVOICE GOVERNMENT LTD,,"deliberately fictitious control row — must end up NOT FOUND, not silently dropped"

@@ -1,0 +1,5 @@
+company_name,companies_house_number,source,found_in_source,raw_vat_text,vat9_candidate,checksum_valid,clean_method
+1SPATIAL GROUP LTD,04785688,defra_transparency_apr25,True,GB100177077,100177077,True,clean-9
+A B P MARINE ENVIRONMENTAL RESEARCH LTD,,defra_transparency_apr25,True,232425103,232425103,True,clean-9
+AGRICARBON UK LIMITED,,defra_transparency_apr25,True,GB 317 080 524,317080524,True,clean-9
+A SMALL PLUMBING COMPANY THAT DOES NOT INVOICE GOVERNMENT LTD,,defra_transparency_apr25,False,,,,
