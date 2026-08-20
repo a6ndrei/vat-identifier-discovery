@@ -39,8 +39,17 @@ def build_transparency_pool(input_dir: str = "data/transparency", output_file: s
             ])
 
             if supp_col and vat_col:
-                subset = df[[supp_col, vat_col]].dropna().copy()
-                subset.columns = ["supplier_raw", "vat_raw"]
+                temp_df = df.dropna(subset=[supp_col, vat_col]).copy()
+                pc_col = find_column_by_keywords(temp_df.columns, [
+                    "supplier postcode", "supplier post code", "postcode", "post code", "zip"
+                ])
+                if pc_col:
+                    subset = temp_df[[supp_col, vat_col, pc_col]].copy()
+                    subset.columns = ["supplier_raw", "vat_raw", "postcode_raw"]
+                else:
+                    subset = temp_df[[supp_col, vat_col]].copy()
+                    subset.columns = ["supplier_raw", "vat_raw"]
+                    subset["postcode_raw"] = ""
                 subset["source_file"] = filename
                 frames.append(subset)
                 print(f"   {filename}: {len(subset):,} randuri preluate")
@@ -59,6 +68,7 @@ def build_transparency_pool(input_dir: str = "data/transparency", output_file: s
 
     pool_df["supplier_raw"] = pool_df["supplier_raw"].astype(str).str.strip()
     pool_df["vat_raw"] = pool_df["vat_raw"].astype(str).str.strip()
+    pool_df["postcode_raw"] = pool_df["postcode_raw"].fillna("").astype(str).str.strip()
     pool_df = pool_df[pool_df["vat_raw"].str.len() > 0]
 
 

@@ -23,6 +23,9 @@ def validate_uk_vat(vat_raw: str) -> bool:
     if len(clean_vat) != 9:
         return False
 
+    if int(clean_vat) == 0:
+        return False
+
     digits = [int(d) for d in clean_vat]
     weights = [8, 7, 6, 5, 4, 3, 2]
 
@@ -43,10 +46,10 @@ def validate_uk_vat(vat_raw: str) -> bool:
 def test_checksum_unit():
 
     known_cases = {
-        "GB 220 4302 31": (True, "Tesco Stores Ltd"),
-        "245 2711 51": (True, "BT Group (British Telecom)"),
-        "GB657014076": (True, "Format standard Mod-97"),
-        "GB999999973": (True, "Format standard 9755"),
+        "GB 220 4302 31": (True, "Tesco Stores Ltd - Classic Mod-97"),
+        "GB 245 7193 48": (True, "BT Group (British Telecom) - Classic Mod-97"),
+        "GB 999999973": (True, "HMRC Test Number - Classic Mod-97"),
+        "GB 999999918": (True, "Rule 9755 Test Case (passes new-style only)"),
         "123456789": (False, "Random invalid sequence"),
         "000000000": (False, "Dummy zero sequence"),
         "GB12345": (False, "Prea scurt"),

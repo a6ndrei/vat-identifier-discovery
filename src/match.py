@@ -17,7 +17,7 @@ def normalize_text(text: str) -> str:
     if not isinstance(text, str) or pd.isna(text):
         return ""
     text = text.upper()
-    legal_suffixes = r'\b(LIMITED|LTD|PLC|LLP|PUBLIC LIMITED COMPANY|SERVICES|UK|GROUP|HOLDINGS|CO)\b'
+    legal_suffixes = r'\b(LIMITED|LTD|PLC|LLP|PUBLIC LIMITED COMPANY|SERVICES|UK|CO)\b'
     text = re.sub(legal_suffixes, ' ', text)
     text = re.sub(r'[^A-Z0-9]', ' ', text)
     return " ".join(text.split())
