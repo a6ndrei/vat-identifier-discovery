@@ -1,47 +1,101 @@
 
 import re
+import pandas as pd
 
 
-WEIGHTS = [8, 7, 6, 5, 4, 3, 2]
+def clean_vat_string(vat_raw: str) -> str:
+
+    if not isinstance(vat_raw, str):
+        return ""
+    clean = vat_raw.upper().replace("GB", "").strip()
+    digits_only = "".join(filter(str.isdigit, clean))
 
 
-def is_valid_format(raw: str) -> bool:
+    if len(digits_only) == 12 and digits_only.endswith("000"):
+        digits_only = digits_only[:9]
 
-    return bool(re.fullmatch(r"(GB)?\d{9}(\d{3})?", raw.replace(" ", "").upper().removeprefix("GB")))
+    return digits_only
 
 
-def checksum_valid(nine_digits: str) -> bool:
-    if not re.fullmatch(r"\d{9}", nine_digits):
+def validate_uk_vat(vat_raw: str) -> bool:
+
+    clean_vat = clean_vat_string(vat_raw)
+    if len(clean_vat) != 9:
         return False
-    digits = [int(d) for d in nine_digits]
-    total = sum(w * d for w, d in zip(WEIGHTS, digits[:7]))
-    total += digits[7] * 10 + digits[8]
-    return total % 97 == 0 or (total + 55) % 97 == 0
+
+    digits = [int(d) for d in clean_vat]
+    weights = [8, 7, 6, 5, 4, 3, 2]
+
+    weighted_sum = sum(d * w for d, w in zip(digits[:7], weights))
+    check_digits = digits[7] * 10 + digits[8]
 
 
-def normalise(raw: str):
+    if (weighted_sum + check_digits) % 97 == 0:
+        return True
 
-    if raw is None:
-        return None, "empty"
-    s = raw.strip().strip('"').replace("\t", " ").strip()
-    if s == "" or s.upper() in ("NULL", "N/A", "NA"):
-        return None, "empty"
 
-    m_prefix = re.match(r"^([A-Z]{2})\s*[\d ]+$", s.upper())
-    if m_prefix and m_prefix.group(1) != "GB":
-        return None, f"non-UK prefix ({m_prefix.group(1)})"
+    if (weighted_sum + 55 + check_digits) % 97 == 0:
+        return True
 
-    digits_only = re.sub(r"[^0-9]", "", s)
-    if len(digits_only) == 9:
-        return digits_only, "clean-9"
-    if len(digits_only) == 12:
-        return digits_only[:9], "12-digit-group-branch"
-    return None, f"unusable-length-{len(digits_only)}"
+    return False
+
+
+def test_checksum_unit():
+
+    known_cases = {
+        "GB 220 4302 31": (True, "Tesco Stores Ltd"),
+        "245 2711 51": (True, "BT Group (British Telecom)"),
+        "GB657014076": (True, "Format standard Mod-97"),
+        "GB999999973": (True, "Format standard 9755"),
+        "123456789": (False, "Random invalid sequence"),
+        "000000000": (False, "Dummy zero sequence"),
+        "GB12345": (False, "Prea scurt"),
+        "N/A": (False, "Placeholder text")
+    }
+
+    print("=== TESTE DE CONTROL CHECKSUM ===")
+    all_passed = True
+    for val, (expected, desc) in known_cases.items():
+        res = validate_uk_vat(val)
+        status = "PASS" if res == expected else "FAIL"
+        if res != expected:
+            all_passed = False
+        print(f"[{status}] Input: {val:<18} | Rezultat: {res:<5} | Asteptat: {expected:<5} ({desc})")
+    return all_passed
+
+
+def evaluate_pool_checksum(pool_path: str = "data/spend_pool.csv"):
+
+    try:
+        df = pd.read_csv(pool_path, dtype=str)
+    except FileNotFoundError:
+        print(f"[!] Fisierul {pool_path} nu a fost gasit.")
+        return
+
+    total_rows = len(df)
+    if total_rows == 0:
+        print("[!] Pool-ul este gol.")
+        return
+
+    df["vat_clean"] = df["vat_raw"].apply(clean_vat_string)
+    df["checksum_valid"] = df["vat_raw"].apply(validate_uk_vat)
+
+    valid_count = df["checksum_valid"].sum()
+    valid_pct = (valid_count / total_rows) * 100
+
+
+    nine_digits_failed = df[
+        (df["vat_clean"].str.len() == 9) &
+        (~df["checksum_valid"])
+        ]
+
+    print("\n=== EVALUARE CHECKSUM PE SPEND POOL ===")
+    print(f"Total inregistrari in pool : {total_rows:,}")
+    print(f"Inregistrari checksum valide: {valid_count:,} ({valid_pct:.2f}%)")
+    print(f"Inregistrari invalide / drop: {total_rows - valid_count:,} ({100 - valid_pct:.2f}%)")
+    print(f"Siruri de 9 cifre care au picat checksum (malformate): {len(nine_digits_failed):,}")
 
 
 if __name__ == "__main__":
-    tests = ["GB100177077", "GB 618 1841 40", "GB7914 524 15", "LU 26888617", "", "888800181"]
-    for t in tests:
-        vat9, note = normalise(t)
-        ok = checksum_valid(vat9) if vat9 else None
-        print(f"{t!r:25s} -> vat9={vat9}, note={note}, checksum_valid={ok}")
+    test_checksum_unit()
+    evaluate_pool_checksum()
