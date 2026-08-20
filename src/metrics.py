@@ -29,7 +29,7 @@ def run_metrics_summary():
                         ])
 
     print("\n1. FORWARD FUNNEL (Random Companies House Sample)")
-    print("-" * 55)
+
     print(f"  [Stage 1] Companies House Active Sample  : {n_sample} (100.0%)")
     print(
         f"  [Stage 2] Matched in Spend Data Pool     : {n_found} ({(n_found / n_sample * 100) if n_sample else 0:.2f}%)")
@@ -42,7 +42,7 @@ def run_metrics_summary():
         pool_df = pd.read_csv(pool_path, dtype=str)
         total_pool_records = len(pool_df)
         print("\n2. REVERSE DISCOVERY POTENTIAL (Transparency Spend Pool)")
-        print("-" * 55)
+
         print(f"  Total Ingested Transaction Records       : {total_pool_records}")
         print(
             f"  Unique Raw Suppliers in Pool             : {pool_df['supplier_raw'].nunique() if 'supplier_raw' in pool_df.columns else 'N/A'}")
@@ -64,7 +64,7 @@ def run_metrics_summary():
         review_rate = (n_review / n_audit) * 100 if n_audit else 0
 
         print("\n3. HMRC LINKAGE AUDIT & FALSE-POSITIVE METRICS")
-        print("-" * 55)
+
         print(f"  Audited Candidates (N)                   : {n_audit}")
         print(f"  HMRC Confirmed Direct Match (MATCH)      : {n_match} ({match_rate:.2f}%)")
         print(f"  Ambiguous / Review Required (REVIEW)     : {n_review} ({review_rate:.2f}%)")

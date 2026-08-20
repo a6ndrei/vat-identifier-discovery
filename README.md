@@ -110,11 +110,11 @@ In a production environment, this check would run programmatically. However, for
 
 A comparison of the automated matching pipeline (`data/matches.csv`) against manual human review (`data/audit.csv`) across the 12 audited cases reveals that they disagree on 3 out of 12 records (25%).
 
-| Supplier Name (Transparency Pool) | HMRC Returned Legal Name | Fuzzy Name Score | Postcode Match | Automated Verdict | Manual Verdict | Cause of Divergence                                                                                                                                                                 |
-| :--- | :--- | :---: | :---: | :---: | :---: |:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ACRE.` | `ACTION WITH COMMUNITIES IN RURAL ENGLAND` | 13 | False | REJECT | MATCH | **Acronym Resolution**: "ACRE" is a direct acronym of the target entity. Fuzzy string similarity cannot resolve acronyms.                                                           |
-| `ALEXANDER MANN SOLUTIONS LIMITED (AMS)` | `ALEXANDER MANN GROUP LTD` | 62 | True | REVIEW | MATCH | **Subsidiary-to-Parent Linkage**: The company is an operating subsidiary of the parent group. The name similarity (62) falls below the threshold, but the postcode matches exactly. |
-| `AGRICULTURE & HORTICULTURAL DEVELOPMENT BOARD` | `AGRICULTURE AND HORTICULTURE DEVELOPMENT BOARD` | 92 | False | REVIEW | MATCH | **Multi-site Office Address: The entities are identical, but they use different office locations (CV8 2TL vs CV3 4PE), causing the postcode check to fail.                          |
+| Supplier Name (Transparency Pool) | HMRC Returned Legal Name | Fuzzy Name Score | Postcode Match | Automated Verdict | Manual Verdict | Cause of Divergence                                                                                                                                                             |
+| :--- | :--- | :---: | :---: | :---: | :---: |:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ACRE.` | `ACTION WITH COMMUNITIES IN RURAL ENGLAND` | 13 | False | REJECT | MATCH | Acronym Resolution: "ACRE" is a direct acronym of the target entity. Fuzzy string similarity cannot resolve acronyms.                                                           |
+| `ALEXANDER MANN SOLUTIONS LIMITED (AMS)` | `ALEXANDER MANN GROUP LTD` | 62 | True | REVIEW | MATCH | Subsidiary-to-Parent Linkage: The company is an operating subsidiary of the parent group. The name similarity (62) falls below the threshold, but the postcode matches exactly. |
+| `AGRICULTURE & HORTICULTURAL DEVELOPMENT BOARD` | `AGRICULTURE AND HORTICULTURE DEVELOPMENT BOARD` | 92 | False | REVIEW | MATCH | Multi-site Office Address: The entities are identical, but they use different office locations (CV8 2TL vs CV3 4PE), causing the postcode check to fail.                        |
 
  Implications for Annotation Teams at Scale
 1. Acronym & Alias Dictionary: A naive fuzzy matching system will discard abbreviations and acronyms (like ACRE), causing a high false-negative rate. Teams must maintain a synonym/alias map.
@@ -163,12 +163,12 @@ I estimate the processing cost at approximately $0.005 per enriched supplier, de
    - Using AWS Athena (priced at $5 per TB scanned), scanning the entire corpus would cost $600.
    - By pre-filtering crawls to target only `.co.uk` and `.uk` domains (which account for roughly 8% of the domains, or ~10 TB of content), scan costs are reduced to $50 per crawl.
    - For an expected yield of ~60,000 active companies with extractable VAT numbers per crawl, this averages $0.0008 per supplier in raw compute costs.
-2. Search Engine Fallback API**: A fallback query for domain discovery using commercial search APIs is estimated at $0.003 per supplier.
-3. Database and Entity Matching Compute**: Estimated at $0.001 per supplier.
+2. Search Engine Fallback API: A fallback query for domain discovery using commercial search APIs is estimated at $0.003 per supplier.
+3. Database and Entity Matching Compute: Estimated at $0.001 per supplier.
 
  Primary Bottlenecks
-- Virtual Registered Offices**: Thousands of distinct UK firms share identical formation postcodes (e.g., standard London accounting hubs). Address matching alone degrades; exact or normalized legal entity name matching must take precedence.
-- Trading Names vs. Legal Entities**: Discrepancies between public trading styles and Companies House registered names require alias indexing and abbreviation dictionaries.
+- Virtual Registered Offices: Thousands of distinct UK firms share identical formation postcodes (e.g., standard London accounting hubs). Address matching alone degrades; exact or normalized legal entity name matching must take precedence.
+- Trading Names vs. Legal Entities: Discrepancies between public trading styles and Companies House registered names require alias indexing and abbreviation dictionaries.
 
 
 
