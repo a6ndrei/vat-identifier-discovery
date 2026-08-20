@@ -69,12 +69,12 @@ def evaluate_pool_checksum(pool_path: str = "data/spend_pool.csv"):
     try:
         df = pd.read_csv(pool_path, dtype=str)
     except FileNotFoundError:
-        print(f"[!] Fisierul {pool_path} nu a fost gasit.")
+        print(f" Fisierul {pool_path} nu a fost gasit.")
         return
 
     total_rows = len(df)
     if total_rows == 0:
-        print("[!] Pool-ul este gol.")
+        print(" Pool-ul este gol.")
         return
 
     df["vat_clean"] = df["vat_raw"].apply(clean_vat_string)
@@ -89,11 +89,11 @@ def evaluate_pool_checksum(pool_path: str = "data/spend_pool.csv"):
         (~df["checksum_valid"])
         ]
 
-    print("\n=== EVALUARE CHECKSUM PE SPEND POOL ===")
+    print("\n EVALUARE CHECKSUM PE SPEND POOL ")
     print(f"Total inregistrari in pool : {total_rows:,}")
     print(f"Inregistrari checksum valide: {valid_count:,} ({valid_pct:.2f}%)")
     print(f"Inregistrari invalide / drop: {total_rows - valid_count:,} ({100 - valid_pct:.2f}%)")
-    print(f"Siruri de 9 cifre care au picat checksum (malformate): {len(nine_digits_failed):,}")
+    print(f"Siruri de 9 cifre care au picat checksum: {len(nine_digits_failed):,}")
 
 
 if __name__ == "__main__":
